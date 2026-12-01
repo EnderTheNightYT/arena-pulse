@@ -26,7 +26,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - uses: android-actions/setup-android@v3
+      # El runner ubuntu-latest ya trae el SDK de Android; sólo se aceptan las licencias (evita el fallo de setup-android)
+      - name: Aceptar licencias del SDK de Android
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKM" ]; then yes | "$SDKM" --licenses >/dev/null || true; else echo "sdkmanager no encontrado; Gradle usará el SDK instalado"; fi
+          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms" || true
       - run: pip install Pillow
       - run: bun install --frozen-lockfile
       # app + browser: retorno del inicio de sesión con Google por enlace profundo (com.arsanima.ilinconnu://auth)

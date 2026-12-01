@@ -1,0 +1,27 @@
+# Ars Anima — trabajo solicitado
+- [x] Corregir la alerta de perfiles: contactos ocultos accesibles solo al propietario; tres comprobaciones de acceso pasaron y la alerta desapareció al revisar.
+- [x] Mantener públicos rankings, comentarios, wiki y actividad multijugador por decisión expresa; no cambiar sus permisos.
+- [x] Añadir canje de códigos al final del menú, con verificación privada.
+- [x] Integrar P.A.R.I.A.H y secuencia persistente con pasivas, ondas, ruinas, impulso y arte; adaptaciones y límites registrados en docs/PARIAH-VALIDACION.md.
+- [x] Validar canje, partida y reanudación local; pruebas de aislamiento y vistas PC/Android.
+- [x] Ajustar las imágenes de Pariah al estilo visual existente del juego.
+- [ ] Conectar consejos, botín y lobby al servidor publicado e importar puntuaciones antiguas — comprobar credenciales, publicación y exportaciones disponibles.
+- [x] Restaurar juego, recursos y paquete de animación.
+- [x] Cámara más alejada y estable; HUD y controles Android separados.
+- [x] Pruebas de colisiones continuas, maestría y guardado; partida y dos invitados conectados.
+- [x] Auditar shaders y adaptar iluminación cel; conservar ambos caminos gráficos.
+- [x] Preparar flujos Windows/Android y documentar resultados en docs/VALIDACION.md.
+- [ ] Port completo y comparación WebGPU/GPU real — requiere adaptación restante y dispositivo compatible; auditoría detalla diferencias.
+- [ ] .exe/APK y Google nativo — requiere publicación, ejecución de compilaciones y retorno nativo verificado.
+- [ ] Google real y premios multijugador con nueva Cloud — requiere inicio Google del usuario y configuración/despliegue del servidor conservado.
+- [ ] Usuarios y registros anteriores — faltan exportaciones CSV/JSON.
+- [ ] Completar el bot antiguo de piso 1 — no validó fin de piso; requiere revisar su navegación antes de afirmar completitud.
+- [ ] FPS, ping, sonido y comodidad reales — requiere medición en PC/Android.
+
+## Diciembre 2026
+- [x] Controles táctiles más pequeños y separados; HUD más legible.
+- [x] Multijugador: entradas a 30 Hz y menos retraso de dibujo.
+- [x] Base de datos y Google en este proyecto.
+- [x] Ejecutable de Windows (carga el sitio publicado).
+- [ ] APK Android — se compila con el flujo de GitHub Actions del repositorio.
+- [ ] Nuevas animaciones de sprites — requiere sesión dedicada.

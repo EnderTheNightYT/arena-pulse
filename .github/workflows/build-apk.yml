@@ -1,0 +1,91 @@
+name: Compilar APK Android
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: URL HTTPS del juego publicado (de ahí se descargan imágenes y audio para empaquetarlos)
+        required: true
+        default: https://a-a-i-i-proyect-beta.lovable.app
+        type: string
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      SITE: ${{ inputs.site || 'https://a-a-i-i-proyect-beta.lovable.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: android-actions/setup-android@v3
+      - run: pip install Pillow
+      - run: bun install --frozen-lockfile
+      # app + browser: retorno del inicio de sesión con Google por enlace profundo (com.arsanima.ilinconnu://auth)
+      - run: bun add @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/browser@7
+      - run: python scripts/prepare-native.py
+      - run: bunx vite build
+      - name: Preparar proyecto Android
+        run: |
+          mkdir -p www
+          cp -r .output/public/. www/
+          test -f www/index.html || cp www/_shell.html www/index.html
+          bunx cap add android
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/src/main/AndroidManifest.xml')
+          s=p.read_text()
+          # Pantalla apaisada y enlace profundo para volver de Google
+          s=s.replace('<activity','<activity android:screenOrientation="sensorLandscape"',1)
+          link='''<intent-filter>
+                  <action android:name="android.intent.action.VIEW" />
+                  <category android:name="android.intent.category.DEFAULT" />
+                  <category android:name="android.intent.category.BROWSABLE" />
+                  <data android:scheme="com.arsanima.ilinconnu" android:host="auth" />
+              </intent-filter>
+          '''
+          s=s.replace('</activity>',link+'</activity>',1)
+          p.write_text(s)
+          PY
+          bunx cap sync android
+      - name: APK de depuración (siempre)
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: APK de publicación firmado (más rápido, sin modo depuración)
+        continue-on-error: true
+        working-directory: android
+        run: |
+          ./gradlew assembleRelease --no-daemon
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          UNSIGNED=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_B64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > ../release.jks
+            KS_PASS="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"; KEY_ALIAS="${{ secrets.ANDROID_KEY_ALIAS }}"
+          else
+            keytool -genkeypair -keystore ../release.jks -alias arsanima -keyalg RSA -keysize 2048 -validity 10000 -storepass arsanima -keypass arsanima -dname "CN=Ars Anima"
+            KS_PASS=arsanima; KEY_ALIAS=arsanima
+          fi
+          "$BT/zipalign" -p -f 4 "$UNSIGNED" ../aligned.apk
+          "$BT/apksigner" sign --ks ../release.jks --ks-pass "pass:$KS_PASS" --ks-key-alias "$KEY_ALIAS" --out ../ars-anima-release.apk ../aligned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ars-anima-android
+          if-no-files-found: error
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            ars-anima-release.apk
+      - name: Adjuntar a la publicación (si se lanzó con una etiqueta v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ars-anima-release.apk
+            android/app/build/outputs/apk/debug/app-debug.apk

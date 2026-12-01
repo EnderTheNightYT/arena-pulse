@@ -1,0 +1,13 @@
+{
+  "name": "Ars Anima: Il'Inconnu",
+  "short_name": "Ars Anima",
+  "description": "Aventura retro de combate y exploración. Campaña individual sin conexión.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0508",
+  "theme_color": "#0b0508",
+  "lang": "es",
+  "icons": [{ "src": "/favicon.ico", "sizes": "48x48 64x64", "type": "image/x-icon" }]
+}
